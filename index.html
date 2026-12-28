@@ -32,7 +32,7 @@ main{position:relative;z-index:5;display:grid;grid-template-columns:1fr 1fr;min-
 #sefo .in{color:#FBEFCF;border-radius:30px;background:linear-gradient(160deg,#14175ae8,#080a30f2 62%,#1d1746f0);border:2px solid var(--gold);box-shadow:0 0 0 7px #0a0c36,0 0 0 8.5px #b98a35,0 34px 70px -18px #02031acc,inset 0 0 60px #05061f}
 #sefo .in:before{content:"";position:absolute;inset:8px;border:1px solid #e9be5a66;border-radius:22px;pointer-events:none}
 .fan{position:absolute;width:58px;height:58px;pointer-events:none}.fan:nth-of-type(1){left:9px;top:9px}.fan:nth-of-type(2){right:9px;top:9px;transform:scaleX(-1)}.fan:nth-of-type(3){left:9px;bottom:9px;transform:scaleY(-1)}.fan:nth-of-type(4){right:9px;bottom:9px;transform:scale(-1)}
-.fan:nth-of-type(n+3){display:none}.glint{position:absolute;inset:-2px;border-radius:30px;padding:3px;pointer-events:none;background:conic-gradient(from var(--a),#0000 0 78%,#fff6d5 88%,#0000 97%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:run 6s linear infinite}@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes run{to{--a:360deg}}
+#off{position:fixed;z-index:40;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,120px);visibility:hidden;white-space:nowrap;background:var(--navy);color:#FFF6DC;border:1.5px solid var(--gold);border-radius:99px;padding:9px 18px;font-size:15px;transition:transform .5s var(--sp),visibility .5s}#off.up{transform:translate(-50%,0);visibility:visible}.fan:nth-of-type(n+3){display:none}.glint{position:absolute;inset:-2px;border-radius:30px;padding:3px;pointer-events:none;background:conic-gradient(from var(--a),#0000 0 78%,#fff6d5 88%,#0000 97%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:run 6s linear infinite}@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}@keyframes run{to{--a:360deg}}
 .hang{position:absolute;left:50%;z-index:3;pointer-events:none}
 #sefo .hang{width:86px;margin-left:-43px;top:-46px;transform-origin:50% 0;animation:sway 4s ease-in-out infinite alternate;filter:drop-shadow(0 6px 10px #02031a99)}
 /* rue card */
@@ -85,6 +85,7 @@ li.cur{margin:3px 0}#sefo li.cur{background:#e9be5a24;box-shadow:inset 0 0 0 1.5
 <div class="in"><svg class="art" viewBox="0 0 400 88" aria-hidden="true"></svg><div class="cnt"></div><ul></ul><div class="week" role="img"></div></div></div></section>
 </main>
 <button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5V14.5H8L13 19V5L8 9.5Z" fill="currentColor"/><path class="w" d="M16.5 9Q18.5 12 16.5 15M19 6.5Q22.5 12 19 17.5"/><path class="x" d="M17 9.5 22 14.5M22 9.5 17 14.5"/></svg></button>
+<div id="off" role="status">Offline. Ticks will sync later.</div>
 <canvas id="fx"></canvas>
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,R=(a,b)=>a+Math.random()*(b-a),TAU=Math.PI*2;
@@ -133,10 +134,28 @@ const ray=(x,y,a,b,L)=>L.map(q=>{const t=q*Math.PI/180;return`M${x+Math.cos(t)*a
 const SKY=f=>[line+half(f)+'<path d="'+ray(17,27,10,13,[-150,-120,-90,-60,-30])+'"/><path d="M17 11V4M14 7 17 4 20 7" stroke-width="2.2"/>',sun(17,17,[0,45,90,135,180,225,270,315],f),line+sun(23,14,[0,45,90,135,180,225,270,315],f),line+half(f)+'<path d="'+ray(17,27,10,13,[-150,-30])+'"/><path d="M17 5V13M14 10 17 13 20 10" stroke-width="2.2"/>','<path d="M20 5A12.5 12.5 0 1 0 29.5 21.5 10.5 10.5 0 0 1 20 5Z" fill="'+f+'"/><path d="'+star(27,9,4)+'" fill="currentColor" stroke="none"/>'];
 let ID=1;function row(k,it,i){const li=document.createElement('li');
  li.innerHTML=`<button class="tick" role="checkbox" aria-checked="${it.d}"><svg class="bx" viewBox="0 0 36 36" aria-hidden="true">${box[k].replace('id="h" ','')}</svg><span class="t"><span class="n">${it.t}</span><span class="at"></span></span><span class="tm"></span><svg class="sky" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:${k==='sefo'?'#E9BE5A':'#DB3F7D'}">${SKY(k==='sefo'?'#E9BE5A40':'#FFB3CF')[i]}</svg><span class="bar"><i></i></span></button>`;const T=$('.tick',li);
- T.onclick=()=>{rollover();const x=S[k][i];x.d=!x.d;T.setAttribute('aria-checked',x.d);save();const b=$('.bx',T).getBoundingClientRect();if(x.d){burst(k,b.left+18,b.top+18);chime(k,S[k].filter(y=>y.d).length-1)}else tone(k==='sefo'?220:440,.12,.05);sync(k,x.d)};return li}
+ T.onclick=()=>{rollover();const x=S[k][i];x.d=!x.d;T.setAttribute('aria-checked',x.d);save();push(k,i,x.d);const b=$('.bx',T).getBoundingClientRect();if(x.d){burst(k,b.left+18,b.top+18);chime(k,S[k].filter(y=>y.d).length-1)}else tone(k==='sefo'?220:440,.12,.05);sync(k,x.d)};return li}
 const list=k=>$('ul',W[k]).replaceChildren(...S[k].map((it,i)=>row(k,it,i)));
 function rollover(){const n=id(dayOf());if(n===today)return;today=n;read();for(const k in W){list(k);sync(k)}tickTimers()}
 document.addEventListener('visibilitychange',rollover);addEventListener('storage',e=>{if(e.key!==KEY)return;try{LOG=JSON.parse(e.newValue)||{}}catch{}read();for(const k in W){list(k);sync(k)}tickTimers()});
+/* ---------- sync between the two phones ---------- */
+/* the room code sits after # in the private link, so it is never stored in the public page */
+const DB='https://sefo-and-rue-default-rtdb.europe-west1.firebasedatabase.app',mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+let ROOM=(location.hash.match(/^#([A-Za-z0-9]{24,64})$/)||[])[1]||mem(KEY+'-room')||'',OUT={},es=null,live=false,flushing=false,retry=0;
+if(DB&&ROOM){if(location.hash!=='#'+ROOM)history.replaceState(null,'','#'+ROOM);try{OUT=JSON.parse(mem(KEY+'-out'))||{}}catch{}
+ if(mem(KEY+'-room')!==ROOM){for(const d in LOG)for(const k in LOG[d])LOG[d][k].forEach((v,i)=>{if(v)OUT[d+'/'+k+'/p'+i]=true});mem(KEY+'-out',JSON.stringify(OUT));mem(KEY+'-room',ROOM)}}
+const url=()=>DB+'/rooms/'+ROOM+'/d.json';
+function push(k,i,v){if(!DB||!ROOM)return;OUT[today+'/'+k+'/p'+i]=v;mem(KEY+'-out',JSON.stringify(OUT));flush()}
+async function flush(){if(flushing||!Object.keys(OUT).length)return;flushing=true;const sent={...OUT};let ok=false;try{ok=(await fetch(url()+'?print=silent',{method:'PATCH',body:JSON.stringify(sent),keepalive:true})).ok}catch{}
+ if(ok)for(const p in sent)if(OUT[p]===sent[p])delete OUT[p];mem(KEY+'-out',JSON.stringify(OUT));flushing=false;note(ok);if(ok&&Object.keys(OUT).length)flush();else if(!ok){clearTimeout(retry);retry=setTimeout(flush,8000)}}
+function apply(path,data){const seg=path.split('/').filter(Boolean),leaf=[];(function walk(p,v){if(p.length===3)leaf.push([p,v===true]);else if(v&&typeof v==='object')for(const c in v)walk(p.concat(c.split('/')),v[c])})(seg,data);
+ const hit=[];for(const[[d,k,p],v]of leaf){const i=+p[1];if(!W[k]||!(i>=0&&i<5)||p[0]!=='p'||(d+'/'+k+'/'+p)in OUT)continue;const g=LOG[d]=LOG[d]||{};g[k]=g[k]||[0,0,0,0,0];if(!!g[k][i]===v)continue;g[k][i]=+v;if(d===today)hit.push([k,i,v])}
+ mem(KEY,JSON.stringify(LOG));for(const[k,i,v]of hit){S[k][i].d=v;const T=$$('.tick',W[k])[i];T.setAttribute('aria-checked',v);if(v&&hit.length<3&&!document.hidden){const b=$('.bx',T).getBoundingClientRect();if(b.top>0&&b.top<VH)burst(k,b.left+18,b.top+18);chime(k,S[k].filter(y=>y.d).length-1)}}
+ for(const k in W)sync(k)}
+function note(ok){$('#off').classList.toggle('up',!ok)}
+let offT;function connect(){if(!DB||!ROOM)return;es&&es.close();es=new EventSource(url());es.onopen=()=>{live=true;clearTimeout(offT);note(true);flush()};for(const t of['put','patch'])es.addEventListener(t,e=>{const m=JSON.parse(e.data);rollover();apply(m.path,m.data)});
+ es.onerror=()=>{live=false;clearTimeout(offT);offT=setTimeout(()=>live||note(false),5000);if(es.readyState===2){clearTimeout(es.t);es.t=setTimeout(connect,8000)}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!es||es.readyState!==1))connect()});addEventListener('online',connect);
 /* ---------- timers ---------- */
 const hms=ms=>{const x=Math.max(0,Math.ceil(ms/1000));return[Math.floor(x/3600),pad(Math.floor(x/60)%60),pad(x%60)].join(':').replace(/./g,c=>`<b${c===':'?' class="c"':''}>${c}</b>`)};
 function tickTimers(){rollover();const now=Date.now(),d=dayOf(),{p,rise}=times(d),nextFajr=times(new Date(+d+864e5)).p[0],end=[rise,p[2],p[3],p[4],nextFajr];
@@ -148,7 +167,8 @@ function drawThread(){const w=innerWidth;if(w!==tw){tw=w;const s=w<821?26:34;tp.
  for(const k of['sefo','rue']){const p=pos[k],half=L/2-m-gap,at=k==='sefo'?m+half*p:L-m-half*p,q=tp.getPointAtLength(at);$(k==='sefo'?'#cs':'#cr').setAttribute('transform',`translate(${q.x} ${q.y})`)}}
 let met=false;function sync(k,ticked){art(k);const n=['sefo','rue'].reduce((a,x)=>a+S[x].filter(i=>!i.d).length,0),ready=S.sefo.length&&S.rue.length,all=ready&&!n,g=$('#togo');
  const txt=all?'You met in the middle':`${n} prayer${n>1?'s':''} until you two meet`;if(g.textContent!==txt){g.textContent=txt;g.classList.remove('bump');void g.offsetWidth;g.classList.add('bump')}
- if(all&&!met&&ticked)setTimeout(finale,900);met=all}
+ if(all&&!met&&(ticked||seen()!==today)){try{localStorage.setItem(KEY+'-seen',today)}catch{}setTimeout(finale,900)}met=all}
+const seen=()=>{try{return localStorage.getItem(KEY+'-seen')}catch{}};
 /* ---------- sound ---------- */
 let AC,on=true;const snd=$('#snd');snd.onclick=()=>{on=!on;snd.setAttribute('aria-pressed',on);if(on)chime('rue',2)};
 function tone(f,len,vol,type='sine',when=0){if(!on)return;try{AC=AC||new(window.AudioContext||webkitAudioContext)();AC.resume();const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len+.05)}catch{}}
@@ -202,6 +222,6 @@ let last=0,T=0;function frame(ms){const dt=Math.min(.05,(ms-last)/1000||0);last=
  for(const k in W){const f=frac(k);prog[k]+=(f-prog[k])*Math.min(1,dt*2.2);pos[k]+=(f-pos[k])*Math.min(1,dt*3.2)}drawThread();$('#thread').style.top=seam.v?W.rue.offsetTop+44+'px':'';
  if(gl){gl.uniform2f(U.R,gc.width,gc.height);gl.uniform1f(U.D,GD);gl.uniform1f(U.T,calm?4:T+4);gl.uniform1f(U.V,seam.v);gl.uniform1f(U.P,seam.p);gl.uniform1f(U.A,prog.sefo);gl.uniform1f(U.B,prog.rue);gl.uniform1f(U.O,open_);gl.uniform2f(U.M,mouse.x,mouse.y);gl.drawArrays(4,0,3)}
  if(!calm)ambient(T,dt);front(dt);requestAnimationFrame(frame)}
-for(const k in W){list(k);old[k]=S[k].filter(x=>x.d).length;art(k)}sync('sefo');sync('rue');tickTimers();
+for(const k in W){list(k);old[k]=S[k].filter(x=>x.d).length;art(k)}sync('sefo');sync('rue');tickTimers();connect();
 document.fonts.ready.then(()=>{document.body.classList.add('go');requestAnimationFrame(m=>{last=m;frame(m)})});
 </script></body></html>
